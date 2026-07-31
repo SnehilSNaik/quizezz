@@ -111,12 +111,13 @@ io.on('connection', (socket) => {
   console.log('A user connected:', socket.id);
 
   // --- CREATE GAME ---
-  socket.on('create_game', ({ topic }) => {
+  socket.on('create_game', (data = {}) => {
     let pin;
     do {
       pin = generatePIN();
     } while (games[pin]);
 
+    const topic = data && data.topic ? data.topic : 'general';
     const selectedTopicKey = topicQuizzes[topic] ? topic : 'general';
     const topicData = topicQuizzes[selectedTopicKey];
 
