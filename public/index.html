@@ -4,12 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>QuizBlitz — Real-Time Quiz Game</title>
-  <meta name="description" content="A real-time multiplayer quiz game. Join with a PIN and compete with friends!">
+  <meta name="description" content="A real-time multiplayer quiz game with avatars, topics, speed scoring, and live leaderboards!">
   <link rel="stylesheet" href="style.css">
   <script src="/socket.io/socket.io.js"></script>
   <script src="app.js" defer></script>
 </head>
 <body>
+  <!-- Sound Mute/Unmute Toggle -->
+  <button id="sound-toggle-btn" class="sound-toggle-btn" title="Toggle Sound Effects">🔊</button>
+
   <div id="app">
     <!-- View 1: Landing Screen -->
     <div id="landing-view" class="view">
@@ -20,12 +23,12 @@
           <div class="role-btn" id="btn-host-role">
             <div class="role-icon">🎯</div>
             <div class="role-title">Host a Game</div>
-            <div class="role-desc">Create a quiz session & share the PIN</div>
+            <div class="role-desc">Create a quiz session & pick a topic</div>
           </div>
           <div class="role-btn" id="btn-player-role">
             <div class="role-icon">🎮</div>
             <div class="role-title">Join a Game</div>
-            <div class="role-desc">Enter a PIN to play</div>
+            <div class="role-desc">Enter a PIN & choose your avatar</div>
           </div>
         </div>
       </div>
@@ -34,35 +37,62 @@
     <!-- View 1.5: Topic Select (Host Only) -->
     <div id="topic-select-view" class="view hidden">
       <div class="card">
-        <h2 class="logo" style="font-size:2.5rem;margin-bottom:8px;">Choose Quiz Topic</h2>
-        <p class="logo-sub" style="margin-bottom:20px;">Select a topic for your Kahoot game session</p>
+        <h2 class="logo" style="font-size:2.4rem;margin-bottom:6px;">Choose Quiz Topic</h2>
+        <p class="logo-sub" style="margin-bottom:18px;">Pick a category to launch your game session</p>
+        
         <div class="topic-grid">
           <div class="topic-card" data-topic="general">
             <div class="topic-icon">🌍</div>
             <div class="topic-title">General Trivia</div>
-            <div class="topic-sub">5 Questions</div>
+            <div class="topic-sub">World & Culture</div>
           </div>
           <div class="topic-card" data-topic="tech">
             <div class="topic-icon">💻</div>
             <div class="topic-title">Tech & Coding</div>
-            <div class="topic-sub">5 Questions</div>
+            <div class="topic-sub">Web Dev & Tech</div>
           </div>
           <div class="topic-card" data-topic="science">
             <div class="topic-icon">🔬</div>
             <div class="topic-title">Science & Nature</div>
-            <div class="topic-sub">5 Questions</div>
+            <div class="topic-sub">Physics & Biology</div>
           </div>
           <div class="topic-card" data-topic="popculture">
             <div class="topic-icon">🎬</div>
             <div class="topic-title">Pop Culture</div>
-            <div class="topic-sub">5 Questions</div>
+            <div class="topic-sub">Movies & Music</div>
           </div>
           <div class="topic-card" data-topic="gaming">
             <div class="topic-icon">🎮</div>
             <div class="topic-title">Gaming & Anime</div>
-            <div class="topic-sub">5 Questions</div>
+            <div class="topic-sub">Consoles & Lore</div>
+          </div>
+          <div class="topic-card" data-topic="history">
+            <div class="topic-icon">🏺</div>
+            <div class="topic-title">History & Empires</div>
+            <div class="topic-sub">Ancient World</div>
+          </div>
+          <div class="topic-card" data-topic="sports">
+            <div class="topic-icon">⚽</div>
+            <div class="topic-title">Sports & Athletics</div>
+            <div class="topic-sub">Football & Records</div>
+          </div>
+          <div class="topic-card" data-topic="music">
+            <div class="topic-icon">🎵</div>
+            <div class="topic-title">Music & Anthems</div>
+            <div class="topic-sub">Hits & Legends</div>
+          </div>
+          <div class="topic-card" data-topic="space">
+            <div class="topic-icon">🚀</div>
+            <div class="topic-title">Space & Sci-Fi</div>
+            <div class="topic-sub">Cosmos & Stars</div>
+          </div>
+          <div class="topic-card" data-topic="food">
+            <div class="topic-icon">🍕</div>
+            <div class="topic-title">Food & Cuisine</div>
+            <div class="topic-sub">World Delicacies</div>
           </div>
         </div>
+
         <div style="margin-top:20px;">
           <button class="btn btn-secondary" id="btn-back-topic">Back</button>
         </div>
@@ -73,12 +103,12 @@
     <div id="host-lobby-view" class="view hidden">
       <div class="card">
         <div id="host-topic-badge" class="topic-badge"></div>
-        <h2 style="margin-bottom:8px;color:#64748b;font-weight:700;">Game PIN</h2>
+        <h2 style="margin-bottom:6px;color:#64748b;font-weight:700;">Game PIN</h2>
         <div class="pin-display" id="game-pin"></div>
-        <p class="player-count">Players: <span id="player-count">0</span></p>
+        <p class="player-count">Joined Players: <span id="player-count">0</span></p>
         <div class="player-grid" id="player-grid"></div>
         <div style="margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-          <button class="btn btn-primary btn-large" id="btn-start-game" disabled>Start Game</button>
+          <button class="btn btn-primary btn-large" id="btn-start-game" disabled>Start Game 🚀</button>
           <button class="btn btn-secondary" id="btn-back-lobby">Back</button>
         </div>
       </div>
@@ -115,8 +145,8 @@
         <div class="waiting-container">
           <div class="waiting-icon">🎉</div>
           <div class="waiting-text">You're in!</div>
-          <div class="waiting-sub">Look at the host screen — wait for the game to start</div>
-          <div id="waiting-name" style="margin-top:16px;font-size:1.2rem;font-weight:700;color:var(--accent-purple);"></div>
+          <div class="waiting-sub">Look at the host screen — game will start shortly</div>
+          <div id="waiting-name" style="margin-top:16px;font-size:1.2rem;font-weight:700;color:var(--kahoot-purple);"></div>
         </div>
       </div>
     </div>
@@ -177,18 +207,22 @@
           <button class="btn btn-danger" id="btn-end-game">End Game</button>
         </div>
         <!-- Player sees their own rank: -->
-        <div id="player-rank-display" class="hidden" style="margin-top:20px;font-size:1.1rem;color:var(--text-secondary);">
-          Your rank: <span id="player-rank" style="font-weight:800;color:var(--accent-purple);"></span> — 
-          Score: <span id="player-total-score" style="font-weight:800;color:var(--accent-pink);"></span>
+        <div id="player-rank-display" class="hidden" style="margin-top:20px;font-size:1.1rem;color:#64748b;">
+          Your rank: <span id="player-rank" style="font-weight:900;color:var(--kahoot-purple);"></span> — 
+          Score: <span id="player-total-score" style="font-weight:900;color:var(--option-red);"></span>
         </div>
       </div>
     </div>
 
-    <!-- View 9: Game Over -->
+    <!-- View 9: Game Over (Podium Screen) -->
     <div id="gameover-view" class="view hidden">
       <div class="card">
-        <h2 class="logo" style="font-size:2.5rem;">🏆 Game Over!</h2>
-        <h3 class="leaderboard-title">Final Standings</h3>
+        <h2 class="logo" style="font-size:2.5rem;margin-bottom:8px;">🏆 Victory Podium</h2>
+        
+        <!-- Animated 3D Winners Podium -->
+        <div class="podium-container" id="podium-container"></div>
+
+        <h3 class="leaderboard-title" style="font-size:1.4rem;margin-top:24px;margin-bottom:12px;">Full Standings</h3>
         <ol class="leaderboard-list" id="final-leaderboard-list"></ol>
         <div style="margin-top:24px;">
           <button class="btn btn-primary btn-large" id="btn-play-again">Play Again 🔄</button>

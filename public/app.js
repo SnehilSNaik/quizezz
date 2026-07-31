@@ -142,14 +142,24 @@ function initAudio() {
   }
 }
 
-// Ensure audio context is started on first user interaction
-document.body.addEventListener('click', () => {
-  if (audioCtx && audioCtx.state === 'suspended') {
-    audioCtx.resume();
-  }
-}, { once: true });
+let isMuted = false;
+const soundToggleBtn = document.getElementById('sound-toggle-btn');
+
+if (soundToggleBtn) {
+  soundToggleBtn.addEventListener('click', () => {
+    isMuted = !isMuted;
+    if (isMuted) {
+      soundToggleBtn.textContent = '🔇';
+      soundToggleBtn.classList.add('muted');
+    } else {
+      soundToggleBtn.textContent = '🔊';
+      soundToggleBtn.classList.remove('muted');
+    }
+  });
+}
 
 function playTickSound() {
+  if (isMuted) return;
   try {
     initAudio();
     if (!audioCtx) return;
@@ -167,6 +177,7 @@ function playTickSound() {
 }
 
 function playCorrectSound() {
+  if (isMuted) return;
   try {
     initAudio();
     if (!audioCtx) return;
@@ -185,6 +196,7 @@ function playCorrectSound() {
 }
 
 function playIncorrectSound() {
+  if (isMuted) return;
   try {
     initAudio();
     if (!audioCtx) return;
@@ -202,6 +214,7 @@ function playIncorrectSound() {
 }
 
 function playJoinSound() {
+  if (isMuted) return;
   try {
     initAudio();
     if (!audioCtx) return;
@@ -625,7 +638,27 @@ socket.on('game_over', (data) => {
   
   showView('gameover-view');
   
-  // Rebuild final leaderboard
+  // Build 3D Winners Podium
+  const podiumContainer = document.getElementById('podium-container');
+  if (podiumContainer) {
+    podiumContainer.innerHTML = '';
+    const top3 = leaderboard.slice(0, 3);
+    top3.forEach(player => {
+      const step = document.createElement('div');
+      step.className = `podium-step rank-${player.rank}`;
+      const crown = player.rank === 1 ? '<div class="podium-crown">👑</div>' : '';
+      step.innerHTML = `
+        ${crown}
+        <div class="podium-avatar">${player.avatar || '🦊'}</div>
+        <div class="podium-name">${escapeHtml(player.name)}</div>
+        <div class="podium-score">${player.score.toLocaleString()} pts</div>
+        <div class="podium-rank-badge">#${player.rank}</div>
+      `;
+      podiumContainer.appendChild(step);
+    });
+  }
+
+  // Rebuild final leaderboard list
   finalLeaderboardList.innerHTML = '';
   leaderboard.forEach((item, i) => {
     const li = document.createElement('li');

@@ -16,12 +16,12 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // In-Memory Game State
 const games = {}; 
-// Each game: { pin, hostSocketId, state ('lobby'|'playing'|'finished'), players: {}, currentQuestionIndex: 0, questionStartTime: null, answeredCount: 0, topic, topicTitle, questions: [] }
 
-// Structured Quiz Library by Topic
+// Expanded 10 Quiz Topics Library
 const topicQuizzes = {
   general: {
     title: "General Knowledge 🌍",
+    description: "World trivia, geography, history & fun facts",
     questions: [
       { question: 'Which planet is known as the Red Planet?', options: ['Venus', 'Mars', 'Jupiter', 'Saturn'], correct: 1, timeLimit: 15 },
       { question: 'What is the largest ocean on Earth?', options: ['Atlantic', 'Indian', 'Arctic', 'Pacific'], correct: 3, timeLimit: 15 },
@@ -32,6 +32,7 @@ const topicQuizzes = {
   },
   tech: {
     title: "Tech & Coding 💻",
+    description: "Web dev, programming languages & tech trivia",
     questions: [
       { question: 'What does HTML stand for?', options: ['Hyper Text Markup Language', 'High Tech Modern Language', 'Hyper Transfer Markup Language', 'Home Tool Markup Language'], correct: 0, timeLimit: 15 },
       { question: 'Which programming language runs natively in web browsers?', options: ['Java', 'C++', 'Python', 'JavaScript'], correct: 3, timeLimit: 15 },
@@ -42,6 +43,7 @@ const topicQuizzes = {
   },
   science: {
     title: "Science & Nature 🔬",
+    description: "Physics, chemistry, biology & natural phenomena",
     questions: [
       { question: 'Which gas do plants absorb from the atmosphere?', options: ['Oxygen', 'Nitrogen', 'Carbon Dioxide', 'Hydrogen'], correct: 2, timeLimit: 15 },
       { question: 'What is the speed of light in a vacuum approximately?', options: ['300,000 km/s', '150,000 km/s', '450,000 km/s', '600,000 km/s'], correct: 0, timeLimit: 20 },
@@ -52,6 +54,7 @@ const topicQuizzes = {
   },
   popculture: {
     title: "Pop Culture & Movies 🎬",
+    description: "Hollywood blockbusters, Marvel, Disney & hit music",
     questions: [
       { question: 'Which movie features the song "Let It Go"?', options: ['Moana', 'Tangled', 'Frozen', 'Brave'], correct: 2, timeLimit: 15 },
       { question: 'Who played Iron Man in the Marvel Cinematic Universe?', options: ['Chris Evans', 'Robert Downey Jr.', 'Chris Hemsworth', 'Mark Ruffalo'], correct: 1, timeLimit: 15 },
@@ -62,12 +65,68 @@ const topicQuizzes = {
   },
   gaming: {
     title: "Gaming & Anime 🎮",
+    description: "Video game lore, consoles, Pokémon & popular anime",
     questions: [
       { question: 'What is the best-selling video game of all time?', options: ['Tetris', 'Minecraft', 'GTA V', 'Super Mario Bros'], correct: 1, timeLimit: 15 },
       { question: 'In Pokemon, who is Pikachu\'s trainer?', options: ['Ash Ketchum', 'Red', 'Brock', 'Gary Oak'], correct: 0, timeLimit: 15 },
       { question: 'Which anime features the Death Note notebook?', options: ['Naruto', 'One Piece', 'Death Note', 'Attack on Titan'], correct: 2, timeLimit: 15 },
       { question: 'What company makes the PlayStation series?', options: ['Nintendo', 'Microsoft', 'Sega', 'Sony'], correct: 3, timeLimit: 15 },
       { question: 'Which game takes place in the world of Hyrule?', options: ['Final Fantasy', 'The Legend of Zelda', 'Dark Souls', 'Skyrim'], correct: 1, timeLimit: 15 }
+    ]
+  },
+  history: {
+    title: "History & Ancient Empires 🏺",
+    description: "World history, ancient civilizations & famous rulers",
+    questions: [
+      { question: 'Who was the first Emperor of Ancient Rome?', options: ['Julius Caesar', 'Augustus', 'Nero', 'Marcus Aurelius'], correct: 1, timeLimit: 15 },
+      { question: 'Which ancient wonder of the world is still standing today?', options: ['Hanging Gardens', 'Colossus of Rhodes', 'Great Pyramid of Giza', 'Lighthouse of Alexandria'], correct: 2, timeLimit: 15 },
+      { question: 'In which year did World War II end?', options: ['1943', '1945', '1948', '1950'], correct: 1, timeLimit: 15 },
+      { question: 'Who was the French general who crowned himself Emperor in 1804?', options: ['Napoleon Bonaparte', 'Louis XIV', 'Charles de Gaulle', 'Joan of Arc'], correct: 0, timeLimit: 15 },
+      { question: 'Which empire built Machu Picchu in Peru?', options: ['Aztec Empire', 'Mayan Empire', 'Inca Empire', 'Roman Empire'], correct: 2, timeLimit: 15 }
+    ]
+  },
+  sports: {
+    title: "Sports & Athletics ⚽",
+    description: "Football, Olympics, basketball & world records",
+    questions: [
+      { question: 'How many players are on the field for one team in football (soccer)?', options: ['9', '10', '11', '12'], correct: 2, timeLimit: 15 },
+      { question: 'Which country has won the most FIFA World Cups?', options: ['Germany', 'Brazil', 'Argentina', 'Italy'], correct: 1, timeLimit: 15 },
+      { question: 'How long is a standard marathon in miles?', options: ['20 miles', '26.2 miles', '30 miles', '13.1 miles'], correct: 1, timeLimit: 15 },
+      { question: 'Which sport uses the terms "strike", "spare", and "turkey"?', options: ['Baseball', 'Bowling', 'Cricket', 'Golf'], correct: 1, timeLimit: 15 },
+      { question: 'Who holds the world record for the 100m sprint?', options: ['Usain Bolt', 'Tyson Gay', 'Yohan Blake', 'Carl Lewis'], correct: 0, timeLimit: 15 }
+    ]
+  },
+  music: {
+    title: "Music & Hit Anthems 🎵",
+    description: "Chart toppers, legends, instruments & music theory",
+    questions: [
+      { question: 'Who is known as the "King of Pop"?', options: ['Elvis Presley', 'Michael Jackson', 'Prince', 'Freddie Mercury'], correct: 1, timeLimit: 15 },
+      { question: 'Which instrument has 88 keys?', options: ['Guitar', 'Accordion', 'Piano', 'Harp'], correct: 2, timeLimit: 15 },
+      { question: 'Which pop star is known for hits like "Shape of You"?', options: ['Ed Sheeran', 'Justin Bieber', 'Drake', 'Shawn Mendes'], correct: 0, timeLimit: 15 },
+      { question: 'Who sang the legendary rock song "Bohemian Rhapsody"?', options: ['Queen', 'AC/DC', 'Nirvana', 'Aerosmith'], correct: 0, timeLimit: 15 },
+      { question: 'How many strings does a standard acoustic guitar have?', options: ['4', '5', '6', '8'], correct: 2, timeLimit: 15 }
+    ]
+  },
+  space: {
+    title: "Space & Sci-Fi 🚀",
+    description: "Astronomy, galaxies, space missions & science fiction",
+    questions: [
+      { question: 'What is the closest star to Earth (besides the Sun)?', options: ['Alpha Centauri', 'Proxima Centauri', 'Sirius', 'Betelgeuse'], correct: 1, timeLimit: 15 },
+      { question: 'Who was the first human to travel into space?', options: ['Neil Armstrong', 'Yuri Gagarin', 'Buzz Aldrin', 'John Glenn'], correct: 1, timeLimit: 15 },
+      { question: 'What type of galaxy is the Milky Way?', options: ['Elliptical', 'Spiral', 'Irregular', 'Lenticular'], correct: 1, timeLimit: 15 },
+      { question: 'In Star Wars, what color is Luke Skywalker\'s lightsaber in Return of the Jedi?', options: ['Blue', 'Red', 'Green', 'Purple'], correct: 2, timeLimit: 15 },
+      { question: 'What is the largest planet in our solar system?', options: ['Saturn', 'Jupiter', 'Neptune', 'Uranus'], correct: 1, timeLimit: 15 }
+    ]
+  },
+  food: {
+    title: "Food & World Cuisine 🍕",
+    description: "Delicacies, ingredients, origins & culinary trivia",
+    questions: [
+      { question: 'In which country did Pizza originate?', options: ['Greece', 'Italy', 'France', 'Spain'], correct: 1, timeLimit: 15 },
+      { question: 'What is the primary ingredient in traditional guacamole?', options: ['Tomato', 'Avocado', 'Lime', 'Onion'], correct: 1, timeLimit: 15 },
+      { question: 'Which spice is known as the most expensive spice in the world?', options: ['Vanilla', 'Saffron', 'Cardamom', 'Cinnamon'], correct: 1, timeLimit: 15 },
+      { question: 'What type of food is a "Baguette"?', options: ['Cheese', 'Bread', 'Pastry', 'Soup'], correct: 1, timeLimit: 15 },
+      { question: 'Which beverage is made from fermented tea leaves and sugar?', options: ['Kombucha', 'Matcha', 'Chai', 'Espresso'], correct: 0, timeLimit: 15 }
     ]
   }
 };
@@ -84,16 +143,13 @@ function sendQuestion(pin) {
 
   const q = game.questions[game.currentQuestionIndex];
   
-  // Reset question state
   game.questionStartTime = Date.now();
   game.answeredCount = 0;
   
-  // Reset all players' answered flag
   for (const playerId in game.players) {
     game.players[playerId].answered = false;
   }
 
-  // Emit the new question to the room
   io.to(pin).emit('new_question', {
     question: q.question,
     options: q.options,
@@ -135,10 +191,8 @@ io.on('connection', (socket) => {
       questions: topicData.questions
     };
 
-    // Host joins the socket room
     socket.join(pin);
     
-    // Notify host that game was created with topic details
     socket.emit('game_created', { pin, topicTitle: topicData.title });
     console.log(`Game ${pin} (${topicData.title}) created by host ${socket.id}`);
   });
@@ -147,7 +201,6 @@ io.on('connection', (socket) => {
   socket.on('join_game', ({ pin, name, avatar }) => {
     const game = games[pin];
     
-    // Validate game exists and is in lobby state
     if (!game) {
       return socket.emit('join_error', { message: 'Game not found' });
     }
@@ -155,7 +208,6 @@ io.on('connection', (socket) => {
       return socket.emit('join_error', { message: 'Game has already started or finished' });
     }
 
-    // Validate name
     if (!name || typeof name !== 'string') {
       return socket.emit('join_error', { message: 'Invalid name' });
     }
@@ -165,7 +217,6 @@ io.on('connection', (socket) => {
       return socket.emit('join_error', { message: 'Name must be more than 5 characters long' });
     }
 
-    // Check for duplicate names (case-insensitive)
     const nameLower = trimmedName.toLowerCase();
     for (const playerId in game.players) {
       if (game.players[playerId].name.toLowerCase() === nameLower) {
@@ -173,7 +224,6 @@ io.on('connection', (socket) => {
       }
     }
 
-    // Add player to game with avatar
     game.players[socket.id] = {
       name: trimmedName,
       score: 0,
@@ -182,16 +232,11 @@ io.on('connection', (socket) => {
       avatar: avatar || '🦊'
     };
 
-    // Player joins the socket room
     socket.join(pin);
-
-    // Confirm join to the player
     socket.emit('joined', { pin, name: trimmedName });
 
-    // Build player array for broadcast
     const playersArray = Object.values(game.players).map(p => ({ name: p.name, score: p.score, avatar: p.avatar }));
     
-    // Broadcast updated player list to the room (including the host)
     io.to(pin).emit('player_joined', {
       playerCount: playersArray.length,
       players: playersArray
@@ -205,14 +250,10 @@ io.on('connection', (socket) => {
     const game = games[pin];
     if (!game) return;
 
-    // Verify sender is the host
     if (game.hostSocketId !== socket.id) return;
-
-    // Verify game is in lobby and has at least 1 player
     if (game.state !== 'lobby') return;
     if (Object.keys(game.players).length === 0) return;
 
-    // Change state and start sending questions
     game.state = 'playing';
     game.currentQuestionIndex = 0;
     
@@ -227,14 +268,12 @@ io.on('connection', (socket) => {
 
     const player = game.players[socket.id];
     if (!player) return;
-
     if (player.answered) return;
 
     player.answered = true;
     game.answeredCount++;
 
     const currentQ = game.questions[game.currentQuestionIndex];
-    
     const elapsed = (Date.now() - game.questionStartTime) / 1000;
     const timeLimit = currentQ.timeLimit;
     const timeRemaining = Math.max(0, timeLimit - elapsed);
@@ -268,7 +307,6 @@ io.on('connection', (socket) => {
     if (!game || game.hostSocketId !== socket.id) return;
 
     const currentQ = game.questions[game.currentQuestionIndex];
-
     const top10Array = Object.values(game.players)
       .sort((a, b) => b.score - a.score)
       .slice(0, 10)
@@ -288,7 +326,6 @@ io.on('connection', (socket) => {
     if (!game || game.hostSocketId !== socket.id || game.state !== 'playing') return;
 
     const currentQ = game.questions[game.currentQuestionIndex];
-
     const top10Array = Object.values(game.players)
       .sort((a, b) => b.score - a.score)
       .slice(0, 10)
