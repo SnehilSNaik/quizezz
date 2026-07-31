@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuizBlitz — Real-Time Quiz Game</title>
+  <meta name="description" content="A real-time multiplayer quiz game. Join with a PIN and compete with friends!">
+  <link rel="stylesheet" href="style.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div id="app">
+    <!-- View 1: Landing Screen -->
+    <div id="landing-view" class="view">
+      <div class="card">
+        <h1 class="logo">QuizBlitz</h1>
+        <p class="logo-sub">Real-time multiplayer quiz game</p>
+        <div class="role-buttons">
+          <div class="role-btn" id="btn-host-role">
+            <div class="role-icon">🎯</div>
+            <div class="role-title">Host a Game</div>
+            <div class="role-desc">Create a quiz session & share the PIN</div>
+          </div>
+          <div class="role-btn" id="btn-player-role">
+            <div class="role-icon">🎮</div>
+            <div class="role-title">Join a Game</div>
+            <div class="role-desc">Enter a PIN to play</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- View 2: Host Lobby -->
+    <div id="host-lobby-view" class="view hidden">
+      <div class="card">
+        <h2 style="margin-bottom:8px;color:var(--text-secondary);font-weight:600;">Game PIN</h2>
+        <div class="pin-display" id="game-pin"></div>
+        <p class="player-count">Players: <span id="player-count">0</span></p>
+        <div class="player-grid" id="player-grid"></div>
+        <div style="margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-large" id="btn-start-game" disabled>Start Game</button>
+          <button class="btn btn-secondary" id="btn-back-lobby">Back</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- View 3: Player Join -->
+    <div id="join-view" class="view hidden">
+      <div class="card">
+        <h2 class="logo" style="font-size:2.5rem;">Join Game</h2>
+        <div class="input-group">
+          <label for="pin-input">Game PIN</label>
+          <input type="text" id="pin-input" class="input-field" placeholder="Enter 6-digit PIN" maxlength="6" inputmode="numeric">
+        </div>
+        <div class="input-group">
+          <label for="name-input">Your Name</label>
+          <input type="text" id="name-input" class="input-field" placeholder="Enter your name (6+ characters)" maxlength="30">
+          <div class="char-count" id="name-char-count">0 / 6 min</div>
+          <div class="error-message" id="name-error"></div>
+        </div>
+        <div class="input-group">
+          <label>Choose Your Avatar</label>
+          <div class="avatar-picker" id="avatar-picker"></div>
+        </div>
+        <div style="margin-top:24px;display:flex;gap:12px;justify-content:center;">
+          <button class="btn btn-primary btn-large" id="btn-join-game">Join!</button>
+          <button class="btn btn-secondary" id="btn-back-join">Back</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- View 4: Player Waiting -->
+    <div id="waiting-view" class="view hidden">
+      <div class="card">
+        <div class="waiting-container">
+          <div class="waiting-icon">🎉</div>
+          <div class="waiting-text">You're in!</div>
+          <div class="waiting-sub">Look at the host screen — wait for the game to start</div>
+          <div id="waiting-name" style="margin-top:16px;font-size:1.2rem;font-weight:700;color:var(--accent-purple);"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- View 5: Host Question -->
+    <div id="host-question-view" class="view hidden">
+      <div class="card">
+        <div class="question-container">
+          <div class="question-number" id="host-question-number"></div>
+          <div class="timer-container">
+            <div class="timer-ring" id="host-timer-ring">
+              <div class="timer-text" id="host-timer-text">15</div>
+            </div>
+          </div>
+          <div class="question-text" id="host-question-text"></div>
+          <div class="host-options-preview" id="host-options-preview"></div>
+          <div class="answer-progress" id="host-answer-progress">0 / 0 answered</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- View 6: Player Question -->
+    <div id="player-question-view" class="view hidden">
+      <div class="card">
+        <div class="question-container">
+          <div class="question-number" id="player-question-number"></div>
+          <div class="timer-container">
+            <div class="timer-ring" id="player-timer-ring">
+              <div class="timer-text" id="player-timer-text">15</div>
+            </div>
+          </div>
+          <div class="question-text" id="player-question-text"></div>
+          <div class="options-grid" id="player-options-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- View 7: Player Feedback -->
+    <div id="feedback-view" class="view hidden">
+      <div class="feedback-card" id="feedback-card">
+        <div class="feedback-icon" id="feedback-icon"></div>
+        <div class="feedback-text" id="feedback-text"></div>
+        <div class="feedback-points" id="feedback-points"></div>
+      </div>
+    </div>
+
+    <!-- View 8: Leaderboard -->
+    <div id="leaderboard-view" class="view hidden">
+      <div class="card">
+        <h2 class="leaderboard-title" id="leaderboard-title">Leaderboard</h2>
+        <ol class="leaderboard-list" id="leaderboard-list"></ol>
+        <!-- Host-only controls: -->
+        <div id="leaderboard-host-controls" class="hidden" style="margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-large" id="btn-next-question">Next Question ➡️</button>
+          <button class="btn btn-danger" id="btn-end-game">End Game</button>
+        </div>
+        <!-- Player sees their own rank: -->
+        <div id="player-rank-display" class="hidden" style="margin-top:20px;font-size:1.1rem;color:var(--text-secondary);">
+          Your rank: <span id="player-rank" style="font-weight:800;color:var(--accent-purple);"></span> — 
+          Score: <span id="player-total-score" style="font-weight:800;color:var(--accent-pink);"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- View 9: Game Over -->
+    <div id="gameover-view" class="view hidden">
+      <div class="card">
+        <h2 class="logo" style="font-size:2.5rem;">🏆 Game Over!</h2>
+        <h3 class="leaderboard-title">Final Standings</h3>
+        <ol class="leaderboard-list" id="final-leaderboard-list"></ol>
+        <div style="margin-top:24px;">
+          <button class="btn btn-primary btn-large" id="btn-play-again">Play Again 🔄</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
