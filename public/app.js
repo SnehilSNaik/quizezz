@@ -270,8 +270,26 @@ function startTimer(timerTextEl, timerRingEl, timeLimit, onTick, onEnd) {
 // Landing Screen
 btnHostRole.addEventListener('click', () => {
   initAudio();
-  socket.emit('create_game'); // Tell server we want to host a game
+  showView('topic-select-view');
 });
+
+// Topic Selection
+const topicCards = document.querySelectorAll('.topic-card');
+const btnBackTopic = document.getElementById('btn-back-topic');
+const hostTopicBadge = document.getElementById('host-topic-badge');
+
+topicCards.forEach(card => {
+  card.addEventListener('click', () => {
+    const topic = card.getAttribute('data-topic');
+    socket.emit('create_game', { topic });
+  });
+});
+
+if (btnBackTopic) {
+  btnBackTopic.addEventListener('click', () => {
+    showView('landing-view');
+  });
+}
 
 btnPlayerRole.addEventListener('click', () => {
   initAudio();
@@ -383,6 +401,9 @@ socket.on('game_created', (data) => {
   role = 'host';
   currentPin = data.pin;
   gamePinDisplay.textContent = currentPin;
+  if (hostTopicBadge && data.topicTitle) {
+    hostTopicBadge.textContent = data.topicTitle;
+  }
   showView('host-lobby-view');
 });
 

@@ -715,9 +715,61 @@ body::before {
   to { opacity: 1; transform: translateX(0); }
 }
 
-@keyframes feedbackPop {
-  0% { transform: scale(0.6); opacity: 0; }
-  100% { transform: scale(1); opacity: 1; }
+/* Topic Selector */
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px;
+  margin: 16px 0;
+}
+
+.topic-card {
+  background: #f8fafc;
+  border: 3px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 20px 14px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.topic-card:hover {
+  border-color: var(--kahoot-purple);
+  background: #f3e8ff;
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(70, 23, 143, 0.15);
+}
+
+.topic-card .topic-icon {
+  font-size: 2.8rem;
+  margin-bottom: 8px;
+}
+
+.topic-card .topic-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--kahoot-purple);
+  margin-bottom: 4px;
+}
+
+.topic-card .topic-sub {
+  font-size: 0.8rem;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.topic-badge {
+  display: inline-block;
+  background: var(--kahoot-purple);
+  color: white;
+  padding: 6px 18px;
+  border-radius: 20px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  margin-bottom: 12px;
 }
 
 @media (max-width: 600px) {

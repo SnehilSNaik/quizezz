@@ -31,10 +31,49 @@
       </div>
     </div>
 
+    <!-- View 1.5: Topic Select (Host Only) -->
+    <div id="topic-select-view" class="view hidden">
+      <div class="card">
+        <h2 class="logo" style="font-size:2.5rem;margin-bottom:8px;">Choose Quiz Topic</h2>
+        <p class="logo-sub" style="margin-bottom:20px;">Select a topic for your Kahoot game session</p>
+        <div class="topic-grid">
+          <div class="topic-card" data-topic="general">
+            <div class="topic-icon">🌍</div>
+            <div class="topic-title">General Trivia</div>
+            <div class="topic-sub">5 Questions</div>
+          </div>
+          <div class="topic-card" data-topic="tech">
+            <div class="topic-icon">💻</div>
+            <div class="topic-title">Tech & Coding</div>
+            <div class="topic-sub">5 Questions</div>
+          </div>
+          <div class="topic-card" data-topic="science">
+            <div class="topic-icon">🔬</div>
+            <div class="topic-title">Science & Nature</div>
+            <div class="topic-sub">5 Questions</div>
+          </div>
+          <div class="topic-card" data-topic="popculture">
+            <div class="topic-icon">🎬</div>
+            <div class="topic-title">Pop Culture</div>
+            <div class="topic-sub">5 Questions</div>
+          </div>
+          <div class="topic-card" data-topic="gaming">
+            <div class="topic-icon">🎮</div>
+            <div class="topic-title">Gaming & Anime</div>
+            <div class="topic-sub">5 Questions</div>
+          </div>
+        </div>
+        <div style="margin-top:20px;">
+          <button class="btn btn-secondary" id="btn-back-topic">Back</button>
+        </div>
+      </div>
+    </div>
+
     <!-- View 2: Host Lobby -->
     <div id="host-lobby-view" class="view hidden">
       <div class="card">
-        <h2 style="margin-bottom:8px;color:var(--text-secondary);font-weight:600;">Game PIN</h2>
+        <div id="host-topic-badge" class="topic-badge"></div>
+        <h2 style="margin-bottom:8px;color:#64748b;font-weight:700;">Game PIN</h2>
         <div class="pin-display" id="game-pin"></div>
         <p class="player-count">Players: <span id="player-count">0</span></p>
         <div class="player-grid" id="player-grid"></div>
