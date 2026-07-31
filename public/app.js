@@ -67,6 +67,7 @@ const hostTimerText = document.getElementById('host-timer-text');
 const hostQuestionText = document.getElementById('host-question-text');
 const hostOptionsPreview = document.getElementById('host-options-preview');
 const hostAnswerProgress = document.getElementById('host-answer-progress');
+const btnSkipTimer = document.getElementById('btn-skip-timer');
 
 // Player Question
 const playerQuestionNumber = document.getElementById('player-question-number');
@@ -353,6 +354,10 @@ btnBackJoin.addEventListener('click', () => {
     avatarPicker.appendChild(btn);
   });
 })();
+
+btnSkipTimer.addEventListener('click', () => {
+  socket.emit('skip_timer', { pin: currentPin });
+});
 
 // Leaderboard / Next Steps
 btnNextQuestion.addEventListener('click', () => {

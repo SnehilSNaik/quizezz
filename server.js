@@ -247,6 +247,28 @@ io.on('connection', (socket) => {
     console.log(`[Game ${pin}] Question ${game.currentQuestionIndex + 1} time up.`);
   });
 
+  // --- SKIP TIMER ---
+  socket.on('skip_timer', ({ pin }) => {
+    const game = games[pin];
+    if (!game || game.hostSocketId !== socket.id || game.state !== 'playing') return;
+
+    const currentQ = questions[game.currentQuestionIndex];
+
+    // Build leaderboard: sort players by score desc, take top 10
+    const top10Array = Object.values(game.players)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 10)
+      .map((p, index) => ({ name: p.name, score: p.score, rank: index + 1, avatar: p.avatar }));
+
+    // Broadcast question ended with correct answer and leaderboard
+    io.to(pin).emit('question_ended', {
+      correctAnswer: currentQ.correct,
+      leaderboard: top10Array
+    });
+
+    console.log(`[Game ${pin}] Question ${game.currentQuestionIndex + 1} skipped by host.`);
+  });
+
   // --- NEXT QUESTION ---
   socket.on('next_question', ({ pin }) => {
     const game = games[pin];
